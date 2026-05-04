@@ -1,0 +1,52 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum ActivityType {
+  RUN
+  BIKE
+  SWIM
+  OTHER
+}
+
+model User {
+  id         Int        @id @default(autoincrement())
+  email      String     @unique
+  password   String
+  name       String
+  createdAt  DateTime   @default(now())
+  activities Activity[]
+}
+
+model Activity {
+  id             Int          @id @default(autoincrement())
+  title          String
+  type           ActivityType
+  date           DateTime
+  duration       Int
+  distance       Float
+  elevationGain  Float
+  avgPace        Float?
+  avgHeartRate   Int?
+  notes          String?
+  createdAt      DateTime     @default(now())
+  userId         Int
+  user           User         @relation(fields: [userId], references: [id])
+  trackPoints    TrackPoint[]
+}
+
+model TrackPoint {
+  id         Int      @id @default(autoincrement())
+  lat        Float
+  lng        Float
+  elevation  Float?
+  heartRate  Int?
+  timestamp  DateTime
+  activityId Int
+  activity   Activity @relation(fields: [activityId], references: [id])
+}
